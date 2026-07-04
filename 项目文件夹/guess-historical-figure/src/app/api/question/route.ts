@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const OPENROUTER_API_KEY = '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';
 const MODEL = 'xiaomi/mimo-v2.5';
 
 export async function POST(request: NextRequest) {
+  const openRouterApiKey = process.env.OPENROUTER_API_KEY;
+  if (!openRouterApiKey) {
+    return NextResponse.json({ error: 'OpenRouter API key not configured' }, { status: 500 });
+  }
   try {
     const { question, figure } = await request.json();
 
@@ -28,7 +31,7 @@ export async function POST(request: NextRequest) {
     const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+        'Authorization': `Bearer ${openRouterApiKey}`,
         'Content-Type': 'application/json',
         'HTTP-Referer': 'https://guess-historical-figure.vercel.app',
         'X-Title': 'Guess Historical Figure',
